@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="meta-theme-color" content="#F7F8FA" />
+  <title>Atatürk İlkeleri ve İnkılap Tarihi I — Final Çalışma Masası</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('tarih_final_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0F141E' : '#F7F8FA');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Üst Gezinme Çubuğu -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <button type="button" class="brand-btn" id="btn-home-brand" aria-label="Ana sayfaya dön">
+        <span class="brand-seal" aria-hidden="true">İ.Ü.</span>
+        <span class="brand-copy">
+          <span class="brand-title">İnkılap Tarihi I</span>
+          <span class="brand-sub">Final Çalışma Masası</span>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <button type="button" class="stat-pill" id="btn-top-wrong" title="Yanlış yaptığın soruları tekrar çöz" hidden>
+          <span class="dot-danger" aria-hidden="true"></span>
+          <span>Yanlışlar: <strong id="top-wrong-count">0</strong></span>
+        </button>
+
+        <div class="stat-pill stat-pill-readonly" id="top-progress-pill" aria-live="polite">
+          <span id="top-progress-text">0 / 312</span>
+        </div>
+
+        <button type="button" class="theme-toggle" id="btn-theme-toggle" aria-label="Tema değiştir">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </span>
+          <span class="theme-label" id="theme-label">Koyu Mod</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell" id="main-shell">
+    <!-- =========================================================
+         GÖRÜNÜM 1: ANA SAYFA & KATEGORİ SEÇİMİ
+         ========================================================= -->
+    <section id="view-home" class="view">
+      <!-- Giriş & Genel Durum -->
+      <div class="hero-panel">
+        <div class="hero-main">
+          <h1 class="hero-title">Atatürk İlkeleri ve İnkılap Tarihi I</h1>
+          <p class="hero-desc">
+            İstanbul Üniversitesi AUZEF ders kitabının tamamı taranarak hazırlanmış <strong>312 soruluk</strong> final çalışma bankası. Her yanlış cevabında seçtiğin şıkkın <strong>PDF verisine göre neden yanlış olduğunu</strong>, doğru cevabın kitap sayfasını ve sınav ipucunu anında görürsün.
+          </p>
+        </div>
+
+        <div class="hero-summary">
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <span class="metric-value" id="stat-solved">0</span>
+              <span class="metric-label">Çözülen</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value metric-success" id="stat-correct">0</span>
+              <span class="metric-label">Doğru</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value metric-danger" id="stat-wrong">0</span>
+              <span class="metric-label">Yanlış</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value" id="stat-accuracy">%0</span>
+              <span class="metric-label">Başarı</span>
+            </div>
+          </div>
+
+          <div class="master-bar-wrap">
+            <div class="master-bar-head">
+              <span>Genel ilerleme</span>
+              <span id="stat-ratio">0 / 312 soru</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill-ok" id="master-bar-ok" style="width: 0%"></div>
+              <div class="progress-fill-err" id="master-bar-err" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="hero-quick-links">
+            <button type="button" class="btn-subtle btn-danger-subtle" id="btn-home-wrong" disabled>
+              Yanlış Yaptıklarımı Tekrar Çöz (<span id="home-wrong-count">0</span>)
+            </button>
+            <button type="button" class="btn-subtle" id="btn-home-bookmarks" disabled>
+              İşaretlediklerim (<span id="home-bookmark-count">0</span>)
+            </button>
+            <button type="button" class="btn-text-muted" id="btn-reset-progress">
+              İlerlemeyi sıfırla
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Çalışma Tercihleri Çubuğu -->
+      <div class="prefs-bar" aria-label="Soru çözüm ayarları">
+        <div class="prefs-group">
+          <label class="pref-label" for="filter-difficulty">Zorluk:</label>
+          <select id="filter-difficulty" class="pref-select">
+            <option value="all">Tüm zorluklar</option>
+            <option value="temel">Temel</option>
+            <option value="orta">Orta</option>
+            <option value="zor">Zor (Seçici)</option>
+          </select>
+        </div>
+
+        <label class="pref-check">
+          <input type="checkbox" id="opt-shuffle-options" checked />
+          <span>Şıkları karıştır</span>
+        </label>
+
+        <label class="pref-check">
+          <input type="checkbox" id="opt-shuffle-questions" />
+          <span>Ünite içinde soruları karıştır</span>
+        </label>
+
+        <label class="pref-check">
+          <input type="checkbox" id="opt-only-unsolved" />
+          <span>Sadece çözülmemişler</span>
+        </label>
+      </div>
+
+      <!-- BÖLÜM 1: KARIŞIK & ÖZEL ÇALIŞMA MODLARI -->
+      <section class="section-block" aria-labelledby="heading-mixed">
+        <div class="section-header">
+          <div>
+            <h2 id="heading-mixed" class="section-title">Karışık ve özel çalışma modları</h2>
+            <p class="section-sub">İstersen gerçek final dağılımıyla kendini dene, istersen istediğin üniteleri birleştirip kendi karmanı oluştur.</p>
+          </div>
+        </div>
+
+        <div class="modes-grid">
+          <!-- Gerçek Final Simülasyonu -->
+          <article class="mode-card mode-card-featured">
+            <div class="mode-card-top">
+              <span class="badge badge-seal">Sınav Formatı</span>
+              <span class="mode-count">20 soru</span>
+            </div>
+            <h3 class="mode-title">Gerçek Final Simülasyonu</h3>
+            <p class="mode-desc">Hocanın belirttiği dağılım: <strong>17 soru</strong> 8–14. ünitelerden + <strong>3 soru</strong> 1–7. ünitelerden rastgele seçilir.</p>
+            <div class="mode-actions">
+              <button type="button" class="btn-primary" data-mode="exam-sim">Simülasyonu Başlat</button>
+            </div>
+          </article>
+
+          <!-- Final Kapsamı Karma (8-14) -->
+          <article class="mode-card">
+            <div class="mode-card-top">
+              <span class="badge badge-accent">Ana Kapsam</span>
+              <span class="mode-count" id="count-final-total">228 soru</span>
+            </div>
+            <h3 class="mode-title">8–14. Üniteler Karma</h3>
+            <p class="mode-desc">Mondros'tan Cumhuriyetin İlanı'na kadar sorumlu olduğun tüm ana ünitelerden karışık soru çöz.</p>
+            <div class="mode-pills">
+              <button type="button" class="pill-btn" data-mode="mixed-final" data-limit="20">20 Soru</button>
+              <button type="button" class="pill-btn" data-mode="mixed-final" data-limit="40">40 Soru</button>
+              <button type="button" class="pill-btn" data-mode="mixed-final" data-limit="60">60 Soru</button>
+              <button type="button" class="pill-btn pill-btn-strong" data-mode="mixed-final" data-limit="0">Tümü</button>
+            </div>
+          </article>
+
+          <!-- Tüm Üniteler Karma (1-14) -->
+          <article class="mode-card">
+            <div class="mode-card-top">
+              <span class="badge badge-neutral">1–14. Üniteler</span>
+              <span class="mode-count" id="count-all-total">312 soru</span>
+            </div>
+            <h3 class="mode-title">Tüm Kitap Karma</h3>
+            <p class="mode-desc">1. üniteden 14. üniteye kadar tüm kitap havuzundan karışık genel tekrar yap.</p>
+            <div class="mode-pills">
+              <button type="button" class="pill-btn" data-mode="mixed-all" data-limit="25">25 Soru</button>
+              <button type="button" class="pill-btn" data-mode="mixed-all" data-limit="50">50 Soru</button>
+              <button type="button" class="pill-btn pill-btn-strong" data-mode="mixed-all" data-limit="0">Tümü</button>
+            </div>
+          </article>
+
+          <!-- Kitap Bölüm Soruları -->
+          <article class="mode-card">
+            <div class="mode-card-top">
+              <span class="badge badge-amber">Resmî PDF Soruları</span>
+              <span class="mode-count" id="count-book-total">92 soru</span>
+            </div>
+            <h3 class="mode-title">Kitap Bölüm Sonu Soruları</h3>
+            <p class="mode-desc">PDF'deki her ünitenin sonunda yer alan resmî test sorularını tek seferde tara.</p>
+            <div class="mode-pills">
+              <button type="button" class="pill-btn pill-btn-strong" data-mode="book-final">8–14. Üniteler (57)</button>
+              <button type="button" class="pill-btn" data-mode="book-all">Tüm Kitap (92)</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Özel Çoklu Ünite Seçerek Karma Oluşturma -->
+        <div class="custom-mixer">
+          <button type="button" class="custom-mixer-toggle" id="btn-toggle-mixer" aria-expanded="false" aria-controls="custom-mixer-body">
+            <span>
+              <strong>Özel Karma Oluştur</strong> — İstediğin üniteleri kendin seçip birleştir
+            </span>
+            <span class="chevron" aria-hidden="true">▾</span>
+          </button>
+
+          <div id="custom-mixer-body" class="custom-mixer-body" hidden>
+            <div class="mixer-presets">
+              <button type="button" class="btn-tiny" id="mixer-select-final">8–14'ü Seç</button>
+              <button type="button" class="btn-tiny" id="mixer-select-ek">1–7'yi Seç</button>
+              <button type="button" class="btn-tiny" id="mixer-select-all">Hepsini Seç</button>
+              <button type="button" class="btn-tiny" id="mixer-clear">Temizle</button>
+            </div>
+            <div class="mixer-chips" id="mixer-chips"></div>
+            <div class="mixer-footer">
+              <div class="mixer-limit-wrap">
+                <label for="mixer-limit">Soru sayısı:</label>
+                <select id="mixer-limit" class="pref-select">
+                  <option value="0">Seçili tüm sorular</option>
+                  <option value="15">15 soru</option>
+                  <option value="25">25 soru</option>
+                  <option value="40">40 soru</option>
+                  <option value="60">60 soru</option>
+                </select>
+              </div>
+              <button type="button" class="btn-primary" id="btn-start-custom-mix" disabled>
+                Seçilenlerle Karma Başlat (0 soru)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BÖLÜM 2: ANA FİNAL ÜNİTELERİ (8–14) -->
+      <section class="section-block" aria-labelledby="heading-final-units">
+        <div class="section-header">
+          <div>
+            <h2 id="heading-final-units" class="section-title">Ana final sorumluluk alanı: 8–14. Üniteler</h2>
+            <p class="section-sub">Mondros Mütarekesi'nden Cumhuriyetin İlanı'na kadar ünite ünite eksiksiz hazırlık (228 soru).</p>
+          </div>
+        </div>
+        <div class="units-grid" id="grid-final-units"></div>
+      </section>
+
+      <!-- BÖLÜM 3: EK ÜNİTELER (1–7) -->
+      <section class="section-block" aria-labelledby="heading-ek-units">
+        <div class="section-header section-header-row">
+          <div>
+            <h2 id="heading-ek-units" class="section-title">Ek sınav alanı: 1–7. Üniteler (2–3 soru çıkacak kısım)</h2>
+            <p class="section-sub">Vize öncesi ünitelerden hocanın seçici olarak sorabileceği en kritik konular ve kitap soruları (84 soru).</p>
+          </div>
+          <div class="section-header-actions">
+            <button type="button" class="btn-secondary" data-mode="mixed-ek" data-limit="20">1–7 Hızlı Tekrar (20)</button>
+            <button type="button" class="btn-primary" data-mode="mixed-ek" data-limit="0">1–7 Karma Çöz (84)</button>
+          </div>
+        </div>
+        <div class="units-grid units-grid-compact" id="grid-ek-units"></div>
+      </section>
+    </section>
+
+    <!-- =========================================================
+         GÖRÜNÜM 2: AKTİF SORU ÇÖZME EKRANI
+         ========================================================= -->
+    <section id="view-quiz" class="view" hidden>
+      <div class="quiz-shell">
+        <div class="quiz-topbar">
+          <button type="button" class="btn-back" id="btn-quiz-back">
+            ← Kategoriler
+          </button>
+
+          <div class="quiz-session-meta">
+            <div class="quiz-session-title" id="quiz-session-title">Ünite 8</div>
+            <div class="quiz-score-pills">
+              <span class="mini-pill mini-pill-ok" id="quiz-live-ok">✓ 0</span>
+              <span class="mini-pill mini-pill-err" id="quiz-live-err">✗ 0</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn-subtle btn-map" id="btn-open-map">
+            <span id="quiz-counter-top">1 / 35</span>
+          </button>
+        </div>
+
+        <div class="quiz-progress-track" aria-hidden="true">
+          <div class="quiz-progress-bar" id="quiz-progress-bar" style="width: 0%"></div>
+        </div>
+
+        <article class="question-card" id="question-card">
+          <div class="q-meta-row">
+            <div class="q-badges">
+              <span class="badge badge-accent" id="q-unit-badge">Ünite 8</span>
+              <span class="badge badge-neutral" id="q-diff-badge">Orta</span>
+              <span class="badge badge-amber" id="q-book-badge" hidden>Kitap Sorusu</span>
+              <span class="q-page-ref" id="q-page-ref">PDF s. 191</span>
+            </div>
+            <button type="button" class="bookmark-btn" id="btn-bookmark" aria-label="Soruyu işaretle" aria-pressed="false" title="Tekrar bakmak için işaretle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+            </button>
+          </div>
+
+          <div class="q-subtopic" id="q-subtopic">8.1. Alt Başlık</div>
+          <div class="q-stem" id="q-stem"></div>
+
+          <div class="options-list" id="options-list" role="radiogroup" aria-label="Soru şıkları"></div>
+
+          <!-- PDF DAYANAKLI AÇIKLAMA PANELİ -->
+          <div id="explanation-panel" class="explanation-panel" hidden aria-live="polite">
+            <div id="exp-verdict-banner" class="exp-banner"></div>
+
+            <!-- Yanlış Seçilen Şıkkın Özel PDF Açıklaması -->
+            <div id="exp-wrong-box" class="exp-box exp-box-wrong" hidden>
+              <div class="exp-box-title" id="exp-wrong-title">Seçtiğin şık neden yanlış?</div>
+              <p class="exp-box-text" id="exp-wrong-text"></p>
+            </div>
+
+            <!-- PDF'ye Göre Doğru Cevap ve Kapsamlı Bilgi -->
+            <div class="exp-box exp-box-correct">
+              <div class="exp-box-head">
+                <div class="exp-box-title" id="exp-correct-title">PDF'ye göre doğru cevap ve açıklama</div>
+                <span class="exp-page-tag" id="exp-page-tag">PDF s. 191</span>
+              </div>
+              <p class="exp-box-text" id="exp-correct-text"></p>
+            </div>
+
+            <!-- Akılda Kalıcı Sınav İpucu -->
+            <div class="exp-box exp-box-tip">
+              <div class="exp-box-title">Akılda tut — Sınav ipucu</div>
+              <p class="exp-box-text" id="exp-tip-text"></p>
+            </div>
+
+            <!-- Tüm Şıkların Tek Tek PDF Analizi -->
+            <details class="all-options-details" id="exp-all-details">
+              <summary class="all-options-summary">Tüm şıkların PDF analizini gör (A–E)</summary>
+              <div class="all-options-list" id="exp-all-list"></div>
+            </details>
+          </div>
+        </article>
+
+        <!-- Alt Gezinme Çubuğu (Mobilde sabit, masaüstünde kart altında) -->
+        <nav class="quiz-nav-bar" aria-label="Soru gezinme">
+          <button type="button" class="btn-secondary" id="btn-prev-q">← Önceki</button>
+          <button type="button" class="btn-subtle quiz-nav-map-btn" id="btn-open-map-bottom">
+            Harita · <span id="quiz-counter-bottom">1/35</span>
+          </button>
+          <button type="button" class="btn-primary" id="btn-next-q">Sonraki →</button>
+        </nav>
+
+        <div class="keyboard-hint" aria-hidden="true">
+          Klavye kısayolları: <kbd>A</kbd>–<kbd>E</kbd> veya <kbd>1</kbd>–<kbd>5</kbd> şık seç · <kbd>Enter</kbd> / <kbd>→</kbd> sonraki soru · <kbd>←</kbd> önceki soru · <kbd>F</kbd> işaretle
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         GÖRÜNÜM 3: OTURUM SONUÇLARI & HATA ANALİZİ
+         ========================================================= -->
+    <section id="view-results" class="view" hidden>
+      <div class="results-shell">
+        <div class="results-hero">
+          <div class="results-score-circle" id="res-circle">
+            <span class="results-pct" id="res-pct">%0</span>
+            <span class="results-pct-label">Başarı</span>
+          </div>
+          <div class="results-copy">
+            <h1 class="results-title" id="res-title">Oturum Tamamlandı</h1>
+            <p class="results-subtitle" id="res-subtitle"></p>
+            <div class="results-stats-row">
+              <span class="res-chip res-chip-ok">Doğru: <strong id="res-ok">0</strong></span>
+              <span class="res-chip res-chip-err">Yanlış: <strong id="res-err">0</strong></span>
+              <span class="res-chip res-chip-empty">Boş: <strong id="res-empty">0</strong></span>
+            </div>
+            <div class="results-actions">
+              <button type="button" class="btn-primary" id="btn-retry-session-wrong" hidden>Yanlışlarımı Tekrar Çöz</button>
+              <button type="button" class="btn-secondary" id="btn-replay-mode">Aynı Modu Tekrar Çöz</button>
+              <button type="button" class="btn-subtle" id="btn-results-home">Kategorilere Dön</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ünite Bazlı Performans Tablosu -->
+        <div class="results-card" id="res-unit-breakdown-card" hidden>
+          <h2 class="results-section-title">Ünite bazlı performansın</h2>
+          <div class="breakdown-list" id="res-unit-breakdown"></div>
+        </div>
+
+        <!-- Yanlış Yapılan Soruların PDF Özeti -->
+        <div class="results-card" id="res-mistakes-card" hidden>
+          <h2 class="results-section-title">Yanlış yaptığın sorular ve PDF açıklamaları</h2>
+          <div class="mistakes-review-list" id="res-mistakes-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Soru Haritası Modalı -->
+  <div class="modal-backdrop" id="nav-modal" hidden role="dialog" aria-modal="true" aria-labelledby="nav-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="nav-modal-title" class="modal-title">Soru Haritası</h2>
+        <button type="button" class="modal-close" id="btn-close-map" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-legend">
+        <span><i class="leg-dot leg-ok"></i> Doğru</span>
+        <span><i class="leg-dot leg-err"></i> Yanlış</span>
+        <span><i class="leg-dot leg-cur"></i> Aktif</span>
+        <span><i class="leg-dot leg-empty"></i> Çözülmedi</span>
+      </div>
+      <div class="nav-grid" id="nav-grid"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-primary" id="btn-finish-from-map">Oturumu Bitir ve Sonucu Gör</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Bildirimi -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="questions-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
